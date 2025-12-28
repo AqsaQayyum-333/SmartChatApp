@@ -1,0 +1,65 @@
+﻿@model IEnumerable<SmartChatApp.Models.User>
+@{
+    ViewData["Title"] = "SmartChat";
+}
+
+<link rel="stylesheet" href="~/css/chat.css" />
+
+<div class="container main-container">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div style="display:flex; align-items:center;">
+                <span>Chats</span>
+                <a href="/Account/Register" target="_blank" class="btn btn-sm btn-light text-success ms-2" style="border-radius: 50%; width: 25px; height: 25px; padding: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-left: 10px;" title="Add New Contact">+</a>
+            </div>
+            <a href="/Account/Logout" class="btn btn-sm btn-outline-light" style="border: 1px solid white;">Logout</a>
+        </div>
+
+        <div class="contact-list">
+            @if (!Model.Any())
+            {
+                <div style="padding: 20px; color: #777; text-align: center;">Waiting for users...</div>
+            }
+            @foreach (var user in Model)
+            {
+                var firstLetter = string.IsNullOrEmpty(user.Username) ? "?" : user.Username.Substring(0, 1).ToUpper();
+
+                <div class="user-item" style="position: relative;" onclick="selectUser(this, '@user.Username')">
+
+                    <div class="avatar-circle">@firstLetter</div>
+                    <div>
+                        <div style="font-weight: bold;">@user.Username</div>
+                        <div style="font-size: 0.8rem; color: #777;">Click to chat</div>
+                    </div>
+
+                    <button onclick="event.stopPropagation(); deleteConversation('@user.Username')"
+                            class="btn btn-danger btn-sm"
+                            style="position: absolute; right: 10px; top: 15px; padding: 0px 6px; font-size: 12px; border-radius: 50%;"
+                            title="Delete Conversation">
+                        X
+                    </button>
+
+                </div>
+            }
+        </div>
+        <div style="padding: 10px; font-size: 0.8rem; text-align: center; border-top: 1px solid #ddd;">
+            Logged in as: <strong>@User.Identity.Name</strong>
+        </div>
+    </div>
+
+    <div class="chat-area">
+        <div class="chat-header" id="chatHeader">Select a contact to start messaging</div>
+        <div class="messages-box" id="messagesList"></div>
+        <div class="chat-footer">
+            <input type="text" id="messageInput" class="chat-input" placeholder="Type a message..." disabled />
+            <button id="sendButton" class="btn-send" disabled>➤</button>
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="currentReceiver" />
+<input type="hidden" id="currentUser" value="@User.Identity.Name" />
+<script src="~/js/signalr.js"></script>
+
+
+<script src="~/js/chat.js?v=17" defer></script>
